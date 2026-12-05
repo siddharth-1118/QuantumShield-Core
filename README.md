@@ -5,6 +5,13 @@
 <h1 align="center">QuantumShield Core</h1>
 
 <p align="center">
+  <a href="https://github.com/siddharth-1118/vss-language"><img src="https://img.shields.io/badge/Language-VSS-8B5CF6?style=for-the-badge" alt="Built with VSS Language" /></a>
+  <img src="https://img.shields.io/badge/PQC-FIPS%20202%20%26%20203%20ML--KEM--768-00F5D4?style=for-the-badge" alt="FIPS 202 and 203 ML-KEM-768" />
+  <img src="https://img.shields.io/badge/Security-Zero%20RSA%20%2F%20ECC-10B981?style=for-the-badge" alt="Zero RSA or ECC" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3B82F6?style=for-the-badge" alt="MIT License" /></a>
+</p>
+
+<p align="center">
   <strong>Zero-Dependency Post-Quantum Cryptography (PQC) Engine — Written in VSS &amp; ISO C99</strong><br/>
   Replace vulnerable RSA &amp; ECC with NIST-standardized quantum-resistant cryptography.
 </p>
