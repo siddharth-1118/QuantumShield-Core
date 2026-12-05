@@ -1,6 +1,44 @@
-# QuantumShield Core
+<p align="center">
+  <img src="assets/quantumshield-banner.svg" alt="QuantumShield Core Animated Banner" width="100%" />
+</p>
 
-**QuantumShield Core** is a zero-dependency Post-Quantum Cryptography (PQC) suite designed to replace vulnerable RSA and ECC primitives with quantum-resistant algorithms. It provides both **pure-VSS** cryptographic math (`packages/pqc_pure.vss`) and a **portable ISO C99 shared library / HTTP bridge** so any external application (Python, Node.js, Go, Rust, C/C++, Java) can adopt post-quantum security immediately.
+<h1 align="center">QuantumShield Core</h1>
+
+<p align="center">
+  <strong>Zero-Dependency Post-Quantum Cryptography (PQC) Engine — Written in VSS &amp; ISO C99</strong><br/>
+  Replace vulnerable RSA &amp; ECC with NIST-standardized quantum-resistant cryptography.
+</p>
+
+---
+
+## Architecture Animation: VSS Language + QuantumShield Core
+
+<p align="center">
+  <img src="assets/vss-pqc-flow.svg" alt="VSS Language and QuantumShield Core Animated Pipeline" width="100%" />
+</p>
+
+## About the VSS Language
+
+**QuantumShield Core** is powered by **[VSS](https://github.com/siddharth-1118/vss-language)** — a modern, human-readable programming language built on a fast, zero-dependency ISO C99 bytecode VM with native concurrency, FFI, and post-quantum security built in.
+
+Unlike traditional languages that wrap third-party OpenSSL bindings for cryptography, **the core FIPS 202 and FIPS 203 ML-KEM-768 mathematics are implemented directly in VSS itself** (`packages/pqc_pure.vss`) and verified byte-for-byte against our portable ISO C99 engine (`c_core/src/pqc.c`):
+
+```vss
+grab pqc_pure
+grab pqc
+
+note Generate ML-KEM-768 keys and encapsulate in pure VSS
+make kp becomes pqc_pure.kem_keygen()
+make enc becomes pqc_pure.kem_encaps(kp.public_key)
+
+note Byte-for-byte interoperable with the C99 engine
+make shared becomes pqc.kem_decaps(enc.ciphertext, kp.secret_key)
+when shared not_same_as enc.shared_secret
+    say "Mismatch!"
+finish
+```
+
+---
 
 ## Cryptographic Primitives (No RSA / No ECC)
 
@@ -10,13 +48,18 @@
 - **Post-Quantum Authenticated Encryption (AEAD):** SHAKE256-CTR + constant-time HMAC-SHA3-256
 - **OS CSPRNG:** `RtlGenRandom` on Windows, `/dev/urandom` on POSIX
 
+---
+
 ## Repository Layout
 
+- `assets/` — Animated SVG banners & architecture diagrams (`quantumshield-banner.svg`, `vss-pqc-flow.svg`).
 - `packages/pqc_pure.vss` — Core FIPS 202 + FIPS 203 ML-KEM-768 math written directly in VSS (verified byte-for-byte against NIST vectors & C99).
 - `packages/pqc.vss` & `packages/crypto.vss` — High-level VSS cryptography & PQC bindings.
 - `c_core/` — Zero-dependency ISO C99 engine (`include/pqc.h`, `src/pqc.c`) with `build.bat` (Windows DLL) and `Makefile` (Linux/macOS `.so`).
 - `bridge/` — Local HTTP/JSON microservice (`pqc_service.vss`) for language-agnostic integration (`GET /health`, `POST /kem/keygen`, `POST /kem/encaps`, `POST /kem/decaps`, `POST /sign/keygen`, `POST /sign`, `POST /verify`, `POST /encrypt`, `POST /decrypt`).
 - `tests/` — C99 unit tests (`c_pqc_tests.c`), Pure-VSS NIST + C99 interop tests (`pqc_pure_test.vss`), PQC suite (`pqc_test.vss`), and Python `ctypes` + HTTP bridge integration test (`test_external_pqc.py`).
+
+---
 
 ## Quick Start
 
@@ -46,7 +89,9 @@ Requires the VSS runtime ([siddharth-1118/vss-language](https://github.com/siddh
 ```sh
 vss run bridge/pqc_service.vss
 ```
-See `bridge/README.md` for endpoint payloads and examples.
+See [bridge/README.md](bridge/README.md) for endpoint payloads and examples.
+
+---
 
 ## Security & Audit Status
 
