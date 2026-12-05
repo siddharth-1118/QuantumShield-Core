@@ -35,13 +35,23 @@ make test
 ```
 
 ### 2. Run Pure-VSS PQC Math & Interop Tests (with VSS runtime)
+Requires the VSS runtime ([siddharth-1118/vss-language](https://github.com/siddharth-1118/vss-language)):
 ```sh
 vss run tests/pqc_pure_test.vss
 vss run tests/pqc_test.vss
 ```
 
 ### 3. Connect Any External App via HTTP Bridge
+Requires the VSS runtime ([siddharth-1118/vss-language](https://github.com/siddharth-1118/vss-language)):
 ```sh
 vss run bridge/pqc_service.vss
 ```
 See `bridge/README.md` for endpoint payloads and examples.
+
+## Security & Audit Status
+
+QuantumShield Core is verified against NIST FIPS 202 test vectors, ML-KEM-768 roundtrip/tamper-rejection tests, and byte-for-byte Pure-VSS <-> C99 interoperability tests. However, it has **not yet undergone a formal third-party cryptographic or side-channel audit**. See [SECURITY.md](SECURITY.md) for full details and vulnerability reporting.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
