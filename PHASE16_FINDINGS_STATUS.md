@@ -1,0 +1,27 @@
+# Phase 16 — Findings Status Matrix
+
+Every confirmed Phase 15 finding is classified strictly according to observed reproduction and verification evidence.
+
+| Finding | Area | Status | Evidence & Notes |
+| :--- | :--- | :--- | :--- |
+| **SRC-01** | Runtime Memory Safety | `FIXED AND VERIFIED` | Stack buffer overflow in `mock_db_execute` replaced with bounded `val_buf[256]`, `num_buf[32]`, and `snprintf` truncation in `vss/src/builtins.c`; compiled with `-Werror` and exercised by `auth_security_test.vss`. |
+| **SRC-02** | Runtime Memory Safety | `FIXED AND VERIFIED` | Invalid `(VSS_Env*)db_state.as.map` cast removed in `vss/src/builtins.c`; replaced with proper `VSS_ValMapEntry` insertion. |
+| **SRC-03** | Runtime Memory Safety | `FIXED AND VERIFIED` | Reproduced `SIGSEGV` (exit 139) before fix on forged `db item 2 = 3735928559`. Fixed via opaque `g_db_table[256]` + generation table `g_db_gen[256]`; verified clean exit 0 (`no`). |
+| **SRC-04** | Runtime Memory Safety | `FIXED AND VERIFIED` | Added `ftell(f) < 0` checks in `mock_db_execute`, `mock_db_query`, `mock_load_state`, and `builtin_read` in `vss/src/builtins.c`. |
+| **SRC-05** | Runtime Memory Safety | `FIXED, NOT FULLY VERIFIED` | Added NULL checks in `vss_value_new_buffer` (`vss/src/value.c`), `pqc.c`/builtin hex buffers, and `pqc_mldsa.c`/`pqc_slhdsa.c`; OOM tested via `oom_test.c` for Argon2id/ML-DSA/SLH-DSA. General VM/compiler/AST `malloc` paths remain partially unchecked (documented in `PHASE16_REMAINING_RISKS.md`). |
+| **SRC-06** | Runtime Memory Safety | `FIXED AND VERIFIED` | Added `isfinite()` and safe integer range checks before `(long long)` casts in `vss/src/vm.c`, `vss/src/json.c`, and `vss/src/builtins.c`; verified with `NaN` (`__math_sqrt(-1)`) index test in `/tmp/repro_src06.vss`. |
+| **SRC-07** | Runtime Memory Safety | `FIXED AND VERIFIED` | Added `VSS_JSON_MAX_DEPTH` (256) in `vss/src/json.c` and max depth 256 in `vss_value_same_as_depth` (`vss/src/value.c`); verified 400-level nested JSON rejection in `/tmp/repro_src07.vss`. |
+| **SRC-08** | Runtime Memory Safety | `FIXED AND VERIFIED` | Added `db_state.type == VSS_VAL_MAP` and `tables_map != NULL` validation in `vss/src/builtins.c`. |
+| **KEM-01** | Secret Handling | `FIXED AND VERIFIED` | Zeroized `sk`/`ss`/`ss_hex` on all paths including OOM and checked `vss_mlkem768_decaps` return value in `vss/src/builtins.c`; verified via `quantumshield_test.vss`, `c_quantumshield_tests`, and 240 ML-KEM ACVP vectors. |
+| **DSA-01** | Secret Handling | `FIXED AND VERIFIED` | Zeroized `s1`, `s2`, `t0` on `mu_in` and `w1_buf` `malloc` failures in `vss_mldsa_sign_internal` (`vss/src/pqc_mldsa.c`); verified via `oom_test.c` (`-Wl,--wrap=malloc`) and 210 ML-DSA ACVP vectors. |
+| **SLH-01** | Secret Handling | `FIXED AND VERIFIED` | Converted SLH-DSA internal helpers from `void` to `bool` propagating OOM and zeroizing temporary `buf`/`m_prime` in `vss/src/pqc_slhdsa.c`; verified via `oom_test.c` and 152 SLH-DSA ACVP vectors. |
+| **RKM-01** | Secret Handling | `FIXED AND VERIFIED` | Zeroized `sk`, `sk_hex`, `ss`, `ss_hex`, `rnd` on error, OOM, and success paths across `builtin_pqc_mlkem_*`, `mldsa_*`, `slhdsa_*`, `hybrid_*`, and `pqsig_*` in `vss/src/builtins.c`. |
+| **SB-01** | Secret Handling | `FIXED AND VERIFIED` | Added `SecretBuffer`-native `quantum_kem.generate_keypair_secret`, `encapsulate_secret`, and `decapsulate_secret` (and `quantum.kem_*_secret`) avoiding `VSS_ValString` secret materialization; verified in `tests/secret_memory_test.vss`. Legacy hex-returning APIs remain for backward compatibility. |
+| **SB-02** | Secret Handling | `FIXED AND VERIFIED` | Same as `SB-01`: ML-KEM shared secrets and secret keys can now stay inside `SecretBuffer` end-to-end. Legacy `quantum_hybrid` / `quantum_signature` hex APIs remain documented compatibility paths. |
+| **SB-03** | Secret Handling | `FIXED AND VERIFIED` | Added `isfinite`/range checks in `__secret_new`/`__secret_random` and `NULL` check in `__secret_from_hex` (`vss/src/builtins.c`); verified under ASan+UBSan and `fuzz_phase13.c`. |
+| **AUTH-01** | Authentication | `FIXED, NOT FULLY VERIFIED` | Added dummy `crypto.argon2id_verify` on missing-username lookups in `auth.login` (`packages/auth.vss`). Timing equalization was not statistically re-measured with Welch's t-test in Phase 16. |
+| **AUTH-02** | Authentication | `FIXED AND VERIFIED` | `packages/auth.vss` now stores `crypto.sha3_256(token)` in `sessions.token` and queries/deletes by hash; verified in `tests/auth_security_test.vss` (raw token absent, hashed token present). |
+| **AUTH-03** | Authentication | `FIXED AND VERIFIED` | Added `> 256` username and `> 1024` password bounds to `auth.login` in `packages/auth.vss`; verified in `tests/auth_security_test.vss`. |
+| **AUTH-05** | Authentication | `FIXED AND VERIFIED` | Added upper bounds (`m_cost <= 262144`, `t_cost <= 20`, `p_cost <= 16`, `session_ttl <= 86400`) in `auth.configure` (`packages/auth.vss`); verified in `tests/auth_security_test.vss`. |
+| **REP-01** | Build & Release | `BLOCKED` | Stale prebuilt `vss.exe` on Windows cannot be rebuilt on this host because no C compiler (`gcc`, `clang`, `cl`) is installed on Windows PATH. |
+| **REP-02** | Build & Release | `FIXED, NOT FULLY VERIFIED` | Added `pqc_mldsa.c`, `pqc_slhdsa.c`, and `argon2id.c` to `build.sh` and `build.ps1`, and updated `SHA256SUMS`. Emscripten (`emcc`) is not installed on this host so WASM output could not be executed. |
