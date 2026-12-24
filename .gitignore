@@ -20,3 +20,15 @@ test_*.txt
 hello*.txt
 SHA256SUMS.txt
 sbom.cdx.json
+
+# Internal AI reports - do not push to public repo
+TEST_REPORT*.md
+RELEASE_CHECKLIST.md
+SOCIAL_MEDIA_POSTS.md
+CLEANUP_REPORT.md
+*_PRIVATE.md
+*_DRAFT.md
+AI_*.md
+PROMPT*.md
+docs/private/
+*.local.md

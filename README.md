@@ -84,7 +84,6 @@ python3 tools/qshield.py encrypt --key my.key --in hello.txt --out hello.qshd
 - [API Reference](API.md)
 - [Threat Model](THREAT_MODEL.md)
 - [Benchmarks](BENCHMARKS.md)
-- [Test Report](TEST_REPORT.md)
 - [Deprecated Versions](DEPRECATED.md)
 
 ## Export Compliance Disclaimer
