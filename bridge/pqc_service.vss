@@ -1,5 +1,8 @@
-note VSS PQC Bridge: Local Post-Quantum Cryptography Microservice (No RSA / No ECC)
-note Any external application (Python, Go, Node.js, Java, Rust) can connect over localhost HTTP/JSON.
+note SPDX-License-Identifier: Apache-2.0
+note VSS PQC Bridge: Hardened Post-Quantum Cryptography HTTP/JSON Microservice (No RSA / No ECC)
+note Supports: ML-KEM-768 (FIPS 203), FORS+WOTS+ PQ-Sig, PQ-AEAD (SHAKE256-CTR + HMAC-SHA3-256)
+note Endpoints: GET /health, OPTIONS *, POST /kem/keygen, /kem/encaps, /kem/decaps,
+note            POST /sign/keygen, /sign, /verify, /encrypt, /decrypt
 grab net
 grab pqc
 grab json
@@ -7,84 +10,208 @@ grab string
 grab crypto
 
 make port becomes 18443
-make max_requests becomes 10
+make max_requests becomes 100
+make max_body_bytes becomes 65536
+make api_key becomes ""
+
 make args becomes __system_args()
 when size of args at_least 4
     max_requests becomes json.parse(args item 3)
 finish
+when size of args at_least 5
+    api_key becomes args item 4
+finish
+
+task is_hex_char needs ch
+    make c becomes string.lower(ch)
+    when c same_as "0" or c same_as "1" or c same_as "2" or c same_as "3" or c same_as "4" or c same_as "5" or c same_as "6" or c same_as "7" or c same_as "8" or c same_as "9" or c same_as "a" or c same_as "b" or c same_as "c" or c same_as "d" or c same_as "e" or c same_as "f"
+        send yes
+    finish
+    send no
+finish
+
+task is_valid_hex needs s, expected_len
+    make n becomes string.length(s)
+    when n not_same_as expected_len
+        send no
+    finish
+    make i becomes 0
+    during i below n
+        make ch becomes string.substring(s, i, i + 1)
+        when is_hex_char(ch) same_as no
+            send no
+        finish
+        i becomes i + 1
+    finish
+    send yes
+finish
 
 task http_json needs code, text, obj
     make body becomes json.stringify(obj)
-    make hdr becomes "HTTP/1.1 " + code + " " + text + "\r\nContent-Type: application/json\r\nContent-Length: " + string.length(body) + "\r\nConnection: close\r\n\r\n"
+    make hdr becomes "HTTP/1.1 " + code + " " + text + "\r\nContent-Type: application/json\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type, X-API-Key\r\nContent-Length: " + string.length(body) + "\r\nConnection: close\r\n\r\n"
     send hdr + body
 finish
 
+task http_error needs code, text, msg
+    make e becomes map []
+    set e field "error" becomes msg
+    send http_json(code, text, e)
+finish
+
+task extract_header needs raw_headers, target_name
+    make target_lo becomes string.lower(target_name) + ":"
+    make hlines becomes string.split(raw_headers, "\r\n")
+    make idx becomes 1
+    during idx below size of hlines
+        make line becomes hlines item idx
+        make line_lo becomes string.lower(line)
+        when string.find(line_lo, target_lo) same_as 0
+            make colon becomes string.find(line, ":")
+            send string.trim(string.substring(line, colon + 1, string.length(line)))
+        finish
+        idx becomes idx + 1
+    finish
+    send ""
+finish
+
 make srv becomes net.listen(port, 64)
-say "[VSS_PQC_BRIDGE] Listening on http://127.0.0.1:" + port
+say "[VSS_PQC_BRIDGE] Listening on http://127.0.0.1:" + port + " (max_requests=" + max_requests + ")"
 
 make handled becomes 0
 during handled below max_requests
     make cli becomes net.accept(srv)
     when cli at_least 0
         attempt
-            make raw becomes net.recv_data(cli, 16384)
-            when string.find(raw, "POST ") same_as 0
-                make parts becomes string.split(raw, "\r\n\r\n")
-                when (size of parts below 2) or (string.length(parts item 1) same_as 0)
-                    raw becomes raw + net.recv_data(cli, 16384)
-                finish
-            finish
-            make lines becomes string.split(raw, "\n")
-            make req_line becomes string.trim(lines item 0)
-            make tok becomes string.split(req_line, " ")
-            make method becomes tok item 0
-            make path becomes tok item 1
-            make body_parts becomes string.split(raw, "\r\n\r\n")
-            make body_str becomes "{}"
-            when size of body_parts at_least 2
-                when string.length(body_parts item 1) above 0
-                    body_str becomes body_parts item 1
-                finish
-            finish
-
-            when method same_as "GET" and path same_as "/health"
-                make h becomes map []
-                set h field "status" becomes "ok"
-                set h field "kem" becomes "ML-KEM-768 (FIPS 203)"
-                set h field "sig" becomes "FORS-WOTS+-SHAKE256"
-                set h field "aead" becomes "SHAKE256-CTR + HMAC-SHA3-256"
-                net.send_data(cli, http_json(200, "OK", h))
-            orwhen method same_as "POST" and path same_as "/kem/keygen"
-                net.send_data(cli, http_json(200, "OK", pqc.kem_keygen()))
-            orwhen method same_as "POST" and path same_as "/kem/encaps"
-                make req becomes json.parse(body_str)
-                net.send_data(cli, http_json(200, "OK", pqc.kem_encaps(req.public_key)))
-            orwhen method same_as "POST" and path same_as "/kem/decaps"
-                make req becomes json.parse(body_str)
-                make res becomes map []
-                set res field "shared_secret" becomes pqc.kem_decaps(req.ciphertext, req.secret_key)
-                net.send_data(cli, http_json(200, "OK", res))
-            orwhen method same_as "POST" and path same_as "/sign/keygen"
-                net.send_data(cli, http_json(200, "OK", pqc.sign_keygen()))
-            orwhen method same_as "POST" and path same_as "/sign"
-                make req becomes json.parse(body_str)
-                make res becomes map []
-                set res field "signature" becomes pqc.sign(req.message, req.secret_key)
-                net.send_data(cli, http_json(200, "OK", res))
-            orwhen method same_as "POST" and path same_as "/verify"
-                make req becomes json.parse(body_str)
-                make res becomes map []
-                set res field "valid" becomes pqc.verify(req.message, req.signature, req.public_key)
-                net.send_data(cli, http_json(200, "OK", res))
+            make raw becomes net.recv_data(cli, 65536)
+            when string.length(raw) above max_body_bytes
+                net.send_data(cli, http_error(413, "Payload Too Large", "Request exceeds maximum allowed size"))
             otherwise
-                make e becomes map []
-                set e field "error" becomes "Unknown endpoint"
-                net.send_data(cli, http_json(404, "Not Found", e))
+                when string.find(raw, "POST ") same_as 0
+                    make pcheck becomes string.split(raw, "\r\n\r\n")
+                    when (size of pcheck below 2) or (string.length(pcheck item 1) same_as 0)
+                        raw becomes raw + net.recv_data(cli, 65536)
+                    finish
+                finish
+
+                make split_req becomes string.split(raw, "\r\n\r\n")
+                make hdr_part becomes split_req item 0
+                make lines becomes string.split(hdr_part, "\n")
+                make req_line becomes string.trim(lines item 0)
+                make tok becomes string.split(req_line, " ")
+                when size of tok below 2
+                    net.send_data(cli, http_error(400, "Bad Request", "Malformed HTTP request line"))
+                otherwise
+                    make method becomes tok item 0
+                    make path becomes tok item 1
+                    make body_str becomes "{}"
+                    when size of split_req at_least 2
+                        when string.length(split_req item 1) above 0
+                            body_str becomes split_req item 1
+                        finish
+                    finish
+
+                    make auth_ok becomes yes
+                    when string.length(api_key) above 0 and path not_same_as "/health" and method not_same_as "OPTIONS"
+                        make provided_key becomes extract_header(hdr_part, "X-API-Key")
+                        when provided_key not_same_as api_key
+                            auth_ok becomes no
+                        finish
+                    finish
+
+                    when method same_as "OPTIONS"
+                        make opts_hdr becomes "HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type, X-API-Key\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                        net.send_data(cli, opts_hdr)
+                    orwhen auth_ok same_as no
+                        net.send_data(cli, http_error(401, "Unauthorized", "Missing or invalid X-API-Key header"))
+                    orwhen string.length(body_str) above max_body_bytes
+                        net.send_data(cli, http_error(413, "Payload Too Large", "JSON body exceeds maximum allowed size"))
+                    orwhen method same_as "GET" and path same_as "/health"
+                        make h becomes map []
+                        set h field "status" becomes "ok"
+                        set h field "kem" becomes "ML-KEM-768 (FIPS 203)"
+                        set h field "sig" becomes "FORS-WOTS+-SHAKE256"
+                        set h field "aead" becomes "SHAKE256-CTR + HMAC-SHA3-256"
+                        set h field "max_body_bytes" becomes max_body_bytes
+                        net.send_data(cli, http_json(200, "OK", h))
+                    orwhen method same_as "POST" and path same_as "/kem/keygen"
+                        net.send_data(cli, http_json(200, "OK", pqc.kem_keygen()))
+                    orwhen method same_as "POST" and path same_as "/kem/encaps"
+                        make req becomes json.parse(body_str)
+                        when is_valid_hex(req.public_key, 2368) same_as no
+                            net.send_data(cli, http_error(400, "Bad Request", "public_key must be 2368 hex chars (1184 bytes)"))
+                        otherwise
+                            net.send_data(cli, http_json(200, "OK", pqc.kem_encaps(req.public_key)))
+                        finish
+                    orwhen method same_as "POST" and path same_as "/kem/decaps"
+                        make req becomes json.parse(body_str)
+                        when is_valid_hex(req.ciphertext, 2176) same_as no or is_valid_hex(req.secret_key, 4800) same_as no
+                            net.send_data(cli, http_error(400, "Bad Request", "ciphertext must be 2176 hex chars and secret_key must be 4800 hex chars"))
+                        otherwise
+                            make res becomes map []
+                            set res field "shared_secret" becomes pqc.kem_decaps(req.ciphertext, req.secret_key)
+                            net.send_data(cli, http_json(200, "OK", res))
+                        finish
+                    orwhen method same_as "POST" and path same_as "/sign/keygen"
+                        net.send_data(cli, http_json(200, "OK", pqc.sign_keygen()))
+                    orwhen method same_as "POST" and path same_as "/sign"
+                        make req becomes json.parse(body_str)
+                        when is_valid_hex(req.secret_key, 128) same_as no
+                            net.send_data(cli, http_error(400, "Bad Request", "secret_key must be 128 hex chars (64 bytes)"))
+                        otherwise
+                            make res becomes map []
+                            set res field "signature" becomes pqc.sign(req.message, req.secret_key)
+                            net.send_data(cli, http_json(200, "OK", res))
+                        finish
+                    orwhen method same_as "POST" and path same_as "/verify"
+                        make req becomes json.parse(body_str)
+                        when is_valid_hex(req.signature, 6976) same_as no or is_valid_hex(req.public_key, 128) same_as no
+                            net.send_data(cli, http_error(400, "Bad Request", "signature must be 6976 hex chars and public_key must be 128 hex chars"))
+                        otherwise
+                            make res becomes map []
+                            set res field "valid" becomes pqc.verify(req.message, req.signature, req.public_key)
+                            net.send_data(cli, http_json(200, "OK", res))
+                        finish
+                    orwhen method same_as "POST" and path same_as "/encrypt"
+                        make req becomes json.parse(body_str)
+                        when is_valid_hex(req.key, 64) same_as no
+                            net.send_data(cli, http_error(400, "Bad Request", "key must be 64 hex chars (32 bytes)"))
+                        otherwise
+                            make aad_val becomes ""
+                            attempt
+                                when string.length(req.aad) above 0
+                                    aad_val becomes req.aad
+                                finish
+                            rescue aad_err
+                                aad_val becomes ""
+                            finish
+                            make enc_box becomes pqc.encrypt(req.key, req.plaintext, aad_val)
+                            net.send_data(cli, http_json(200, "OK", enc_box))
+                        finish
+                    orwhen method same_as "POST" and path same_as "/decrypt"
+                        make req becomes json.parse(body_str)
+                        when is_valid_hex(req.key, 64) same_as no or is_valid_hex(req.nonce, 48) same_as no or is_valid_hex(req.tag, 64) same_as no
+                            net.send_data(cli, http_error(400, "Bad Request", "key (64 hex), nonce (48 hex), and tag (64 hex) must be valid hex"))
+                        otherwise
+                            make aad_val becomes ""
+                            attempt
+                                when string.length(req.aad) above 0
+                                    aad_val becomes req.aad
+                                finish
+                            rescue aad_err
+                                aad_val becomes ""
+                            finish
+                            make pt_out becomes pqc.decrypt(req.key, req.nonce, req.ciphertext, req.tag, aad_val)
+                            make res becomes map []
+                            set res field "plaintext" becomes pt_out
+                            net.send_data(cli, http_json(200, "OK", res))
+                        finish
+                    otherwise
+                        net.send_data(cli, http_error(404, "Not Found", "Unknown endpoint"))
+                    finish
+                finish
             finish
         rescue err
-            make e becomes map []
-            set e field "error" becomes err
-            net.send_data(cli, http_json(400, "Bad Request", e))
+            net.send_data(cli, http_error(400, "Bad Request", "" + err))
         finish
         net.close(cli)
         handled becomes handled + 1

@@ -1,0 +1,22 @@
+# Release Checklist — QuantumShield-Core v1.0.0
+
+- [x] Apache-2.0 `LICENSE`, `NOTICE`, and `THIRD-PARTY-NOTICES.md` added
+- [x] SPDX headers added to all C, Python, and VSS source files
+- [x] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `CITATION.cff` added
+- [x] `SECURITY.md` updated with responsible disclosure, 90-day timeline, supported versions, and "ACVP KAT tested, NOT FIPS certified" disclaimer
+- [x] Export compliance disclaimer added to `README.md`
+- [x] `examples/tls/` (`nginx.conf`, `scripts/generate_selfsigned.sh`, `README_TLS.md`) added
+- [x] `tools/qshield.py` CLI built and tested end-to-end (`keygen`, `encrypt`, `decrypt`, `sign`, `verify`, `fingerprint`)
+- [x] `examples/key_management/key_store.py` built and tested (0600, fingerprint, rotation, wipe)
+- [x] `bridge/pqc_service.conf.example` added
+- [x] `.gitignore` and `.gitattributes` updated (no keys, certs, `.env`, or build artifacts tracked)
+- [x] `.github/workflows/ci.yml`, `.github/workflows/release.yml`, issue/PR templates, and `CODEOWNERS` added
+- [x] `CHANGELOG.md` updated for `v1.0.0`
+- [x] Windows clean build + C tests PASS (`-Wall -Wextra -Werror`)
+- [x] NIST ACVP KAT PASS (`300/300`)
+- [x] Python `ctypes` + HTTP bridge PASS (incl. `/encrypt` and `/decrypt`)
+- [x] 60s fuzz smoke test PASS (`20652` iterations, `0` crashes)
+- [x] `dist/SHA256SUMS.txt` generated and verified
+- [ ] Push `main` and tag `v1.0.0` to GitHub (ready — awaiting remote creation / user confirmation)
+- [ ] Confirm GitHub Actions Linux build + ASan/UBSan CI green after push
+- [ ] Update placeholder `security@quantumshield-core.example` email in `SECURITY.md`

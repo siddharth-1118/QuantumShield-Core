@@ -1,3 +1,4 @@
+note SPDX-License-Identifier: Apache-2.0
 note VSS Post-Quantum Cryptography (PQC) Standard Library
 note Quantum-resistant primitives (NO RSA / NO ECC):
 note   - ML-KEM-768 (NIST FIPS 203) Key Encapsulation Mechanism

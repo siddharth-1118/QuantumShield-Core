@@ -1,3 +1,4 @@
+note SPDX-License-Identifier: Apache-2.0
 note VSS Crypto Standard Library (Quantum-Resistant SHA-3 + Legacy Hashes)
 task md5 needs text
     send __crypto_md5(text)

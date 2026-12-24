@@ -1,0 +1,12 @@
+# QuantumShield-Core HTTP/JSON Bridge Configuration Example
+# Copy to pqc_service.conf and DO NOT commit real API keys to Git.
+#
+# Current pqc_service.vss accepts max_requests and api_key via CLI arguments:
+#   vss run bridge/pqc_service.vss <max_requests> <api_key>
+# To change host/port or body_limit, edit lines 11-13 in bridge/pqc_service.vss.
+
+host = 127.0.0.1
+port = 18443
+max_requests = 100
+body_limit = 65536
+api_key = REPLACE_WITH_STRONG_RANDOM_TOKEN

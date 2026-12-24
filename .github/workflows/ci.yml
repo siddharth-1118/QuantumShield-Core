@@ -1,0 +1,50 @@
+name: QuantumShield-Core CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc make python3 python3-pytest
+      - name: Build libvss_pqc.so and run C tests
+        working-directory: c_core
+        run: bash build.sh
+      - name: Run C tests with AddressSanitizer + UBSan
+        working-directory: c_core
+        run: |
+          gcc -std=c99 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer \
+            -Iinclude ../tests/c_pqc_tests.c src/pqc.c src/pqc_mldsa.c -o c_pqc_tests_asan
+          ./c_pqc_tests_asan
+      - name: Run Python ctypes & CLI smoke test
+        run: |
+          python3 -c "import tests.test_external_pqc as t; t.test_ctypes_mlkem768_roundtrip(); print('PASS')"
+          python3 tools/qshield.py keygen --out /tmp/qs.key
+          echo "hello quantumshield" > /tmp/qs_in.txt
+          python3 tools/qshield.py encrypt --key /tmp/qs.key --in /tmp/qs_in.txt --out /tmp/qs.qshd
+          python3 tools/qshield.py decrypt --key /tmp/qs.key --in /tmp/qs.qshd --out /tmp/qs_out.txt
+          diff /tmp/qs_in.txt /tmp/qs_out.txt
+          python3 tools/qshield.py sign --key /tmp/qs.key --in /tmp/qs_in.txt --out /tmp/qs.sig
+          python3 tools/qshield.py verify --key /tmp/qs.key --in /tmp/qs_in.txt --sig /tmp/qs.sig
+      - name: Run ACVP KAT (if dataset present)
+        run: python3 tests/test_acvp_kat.py
+      - name: Run 10s fuzz smoke test
+        run: python3 tests/fuzz_smoke.py --duration 10
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build vss_pqc.dll and run C tests
+        working-directory: c_core
+        shell: cmd
+        run: build.bat
+      - name: Run Python ctypes & key management test
+        run: |
+          python -c "import tests.test_external_pqc as t; t.test_ctypes_mlkem768_roundtrip(); print('PASS')"
+          python examples/key_management/key_store.py

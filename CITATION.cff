@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "QuantumShield-Core"
+message: "If you use QuantumShield-Core in research or software, please cite it using this metadata."
+type: software
+authors:
+  - name: "QuantumShield-Core Contributors"
+version: 1.0.0
+date-released: 2026-12-24
+license: Apache-2.0
+repository-code: "https://github.com/siddharth-1118/QuantumShield-Core"
+keywords:
+  - post-quantum-cryptography
+  - ml-kem
+  - ml-dsa
+  - fips-203
+  - fips-204
+  - c99

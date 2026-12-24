@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Linux artifacts
+        working-directory: c_core
+        run: |
+          bash build.sh
+          mkdir -p ../dist
+          cp libvss_pqc.so c_pqc_tests ../dist/
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: dist/*
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Windows artifacts
+        working-directory: c_core
+        shell: cmd
+        run: |
+          build.bat
+          if not exist ..\dist mkdir ..\dist
+          copy vss_pqc.dll ..\dist\
+          copy c_pqc_tests.exe ..\dist\
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: dist/*
+
+  publish:
+    needs: [ build-linux, build-windows ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt and CycloneDX SBOM
+        run: |
+          cd release-artifacts
+          sha256sum * > SHA256SUMS.txt
+          cat > sbom.cdx.json <<EOF
+          {
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.5",
+            "version": 1,
+            "metadata": {
+              "component": {
+                "type": "library",
+                "name": "QuantumShield-Core",
+                "version": "${GITHUB_REF_NAME}",
+                "licenses": [{"license": {"id": "Apache-2.0"}}]
+              }
+            },
+            "components": []
+          }
+          EOF
+          sha256sum -c SHA256SUMS.txt
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-artifacts/*
+          body_path: CHANGELOG.md

@@ -1,3 +1,4 @@
+note SPDX-License-Identifier: Apache-2.0
 note Pure-VSS Post-Quantum Cryptography (No RSA / No ECC)
 note Core cryptographic math written 100% in VSS language:
 note   - FIPS 202: Keccak-f[1600], SHA3-256, SHA3-512, SHAKE128, SHAKE256 (32-bit hi_w/lo lanes)

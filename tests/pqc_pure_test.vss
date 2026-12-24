@@ -1,3 +1,4 @@
+note SPDX-License-Identifier: Apache-2.0
 note Pure-VSS Post-Quantum Cryptography Verification & Cross-Interop Test
 grab pqc_pure
 grab pqc

@@ -1,3 +1,4 @@
+note SPDX-License-Identifier: Apache-2.0
 note Post-Quantum Cryptography (PQC) Standard Library & Negative Tests
 grab crypto
 grab pqc
