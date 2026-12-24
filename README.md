@@ -47,8 +47,6 @@ python3 tools/qshield.py encrypt --key my.key --in hello.txt --out hello.qshd
 ## Security Status
 > This library is **ACVP KAT tested (`300/300` passed)** for FIPS 203 ML-KEM and FIPS 204 ML-DSA, but is **NOT FIPS 203/204 certified** and has **NOT undergone a formal third-party audit**. Use at your own risk.
 
-See [SECURITY.md](SECURITY.md) and [THREAT_MODEL.md](THREAT_MODEL.md).
-
 ## Benchmarks (Windows x64, `gcc -O2`)
 
 | Operation | Latency | Throughput |
@@ -61,19 +59,6 @@ See [SECURITY.md](SECURITY.md) and [THREAT_MODEL.md](THREAT_MODEL.md).
 | ML-DSA-65 verify | 0.350 ms/op | 2854.2 ops/s |
 | PQ-AEAD encrypt (1 KB) | 0.035 ms/op | 28978.0 ops/s |
 | PQ-AEAD encrypt (1 MB) | 25.148 ms/op | 39.8 ops/s |
-
-Full table: [BENCHMARKS.md](BENCHMARKS.md).
-
-## Documentation
-- [API Reference](API.md)
-- [Security Policy](SECURITY.md)
-- [Threat Model](THREAT_MODEL.md)
-- [Benchmarks](BENCHMARKS.md)
-- [TLS Proxy Guide](examples/tls/README_TLS.md)
-- [Changelog](CHANGELOG.md)
-- [Contributing](CONTRIBUTING.md)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
-- [Test Report (P0–P4)](TEST_REPORT.md) | [Release Test Report (P5)](TEST_REPORT_P5.md)
 
 ## Export Compliance Disclaimer
 Cryptographic software may be subject to export control laws and regulations in your jurisdiction. You are solely responsible for complying with all applicable local and international export, import, and usage laws.
@@ -92,4 +77,4 @@ See [CITATION.cff](CITATION.cff) or cite:
 ```
 
 ## License
-Licensed under the **Apache License, Version 2.0** — see [LICENSE](LICENSE), [NOTICE](NOTICE), and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Licensed under the **Apache License, Version 2.0** — see [LICENSE](LICENSE) and [NOTICE](NOTICE).

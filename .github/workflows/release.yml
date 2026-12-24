@@ -77,4 +77,4 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: release-artifacts/*
-          body_path: CHANGELOG.md
+          generate_release_notes: true
