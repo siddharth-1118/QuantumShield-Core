@@ -1,32 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="100%" height="220">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="900" height="220" role="img" aria-labelledby="qs-banner-title qs-banner-desc">
+  <title id="qs-banner-title">QuantumShield-Core Post-Quantum Cryptography Engine</title>
+  <desc id="qs-banner-desc">Animated dark banner featuring a glowing drawn shield, rotating dashed ring, floating quantum particles, and gradient title text.</desc>
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#070B14"/>
-      <stop offset="50%" stop-color="#0D1628"/>
-      <stop offset="100%" stop-color="#08121E"/>
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="50%" stop-color="#0C1629"/>
+      <stop offset="100%" stop-color="#06111D"/>
     </linearGradient>
     <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#00F5D4"/>
       <stop offset="100%" stop-color="#3B82F6"/>
     </linearGradient>
-    <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#00F5D4" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#00F5D4" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="40%" stop-color="#00F5D4"/>
+      <stop offset="70%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#F8FAFC"/>
+      <animate attributeName="x1" values="-100%;100%;-100%" dur="7s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0%;200%;0%" dur="7s" repeatCount="indefinite"/>
     </linearGradient>
+    <radialGradient id="shieldGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00F5D4" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#3B82F6" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#00F5D4" stop-opacity="0"/>
+    </radialGradient>
     <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
+    <!-- Particle motion paths -->
+    <path id="p1" d="M40,180 Q220,40 420,110 T860,60" fill="none"/>
+    <path id="p2" d="M860,180 Q650,30 430,120 T40,70" fill="none"/>
+    <path id="p3" d="M180,200 Q340,20 560,140 T880,100" fill="none"/>
+    <path id="p4" d="M740,25 Q520,190 300,70 T20,140" fill="none"/>
   </defs>
 
   <rect width="900" height="220" rx="16" fill="url(#bgGrad)" stroke="#1E293B" stroke-width="1.5"/>
 
   <!-- Subtle lattice grid -->
-  <g stroke="#1E293B" stroke-width="0.7" opacity="0.5">
+  <g stroke="#1E293B" stroke-width="0.7" opacity="0.45">
     <line x1="0" y1="55" x2="900" y2="55"/>
     <line x1="0" y1="110" x2="900" y2="110"/>
     <line x1="0" y1="165" x2="900" y2="165"/>
@@ -37,58 +52,102 @@
     <line x1="750" y1="0" x2="750" y2="220"/>
   </g>
 
-  <!-- Animated scan line -->
-  <rect x="0" y="0" width="900" height="2" fill="url(#pulseGrad)" opacity="0.6">
-    <animate attributeName="y" values="10;210;10" dur="6s" repeatCount="indefinite"/>
-  </rect>
+  <!-- 10 Floating quantum particles (animateMotion + opacity) -->
+  <g>
+    <circle r="2.6" fill="#00F5D4">
+      <animateMotion dur="11s" repeatCount="indefinite" begin="0s"><mpath href="#p1"/></animateMotion>
+      <animate attributeName="opacity" values="0;0.9;0.9;0" dur="11s" repeatCount="indefinite" begin="0s"/>
+    </circle>
+    <circle r="1.8" fill="#60A5FA">
+      <animateMotion dur="11s" repeatCount="indefinite" begin="-3.5s"><mpath href="#p1"/></animateMotion>
+      <animate attributeName="opacity" values="0;0.8;0.8;0" dur="11s" repeatCount="indefinite" begin="-3.5s"/>
+    </circle>
+    <circle r="2.2" fill="#A855F7">
+      <animateMotion dur="11s" repeatCount="indefinite" begin="-7s"><mpath href="#p1"/></animateMotion>
+      <animate attributeName="opacity" values="0;0.75;0.75;0" dur="11s" repeatCount="indefinite" begin="-7s"/>
+    </circle>
+    <circle r="2.4" fill="#00F5D4">
+      <animateMotion dur="13s" repeatCount="indefinite" begin="-1s"><mpath href="#p2"/></animateMotion>
+      <animate attributeName="opacity" values="0;0.85;0.85;0" dur="13s" repeatCount="indefinite" begin="-1s"/>
+    </circle>
+    <circle r="1.9" fill="#34D399">
+      <animateMotion dur="13s" repeatCount="indefinite" begin="-6s"><mpath href="#p2"/></animateMotion>
+      <animate attributeName="opacity" values="0;0.75;0.75;0" dur="13s" repeatCount="indefinite" begin="-6s"/>
+    </circle>
+    <circle r="2.0" fill="#60A5FA">
+      <animateMotion dur="10s" repeatCount="indefinite" begin="-2s"><mpath href="#p3"/></animateMotion>
+      <animate attributeName="opacity" values="0;0.8;0.8;0" dur="10s" repeatCount="indefinite" begin="-2s"/>
+    </circle>
+    <circle r="2.8" fill="#00F5D4">
+      <animateMotion dur="10s" repeatCount="indefinite" begin="-6.5s"><mpath href="#p3"/></animateMotion>
+      <animate attributeName="opacity" values="0;0.7;0.7;0" dur="10s" repeatCount="indefinite" begin="-6.5s"/>
+    </circle>
+    <circle r="1.7" fill="#C084FC">
+      <animateMotion dur="12s" repeatCount="indefinite" begin="0s"><mpath href="#p4"/></animateMotion>
+      <animate attributeName="opacity" values="0;0.85;0.85;0" dur="12s" repeatCount="indefinite" begin="0s"/>
+    </circle>
+    <circle r="2.3" fill="#3B82F6">
+      <animateMotion dur="12s" repeatCount="indefinite" begin="-4.5s"><mpath href="#p4"/></animateMotion>
+      <animate attributeName="opacity" values="0;0.8;0.8;0" dur="12s" repeatCount="indefinite" begin="-4.5s"/>
+    </circle>
+    <circle r="1.6" fill="#00F5D4">
+      <animateMotion dur="12s" repeatCount="indefinite" begin="-8.5s"><mpath href="#p4"/></animateMotion>
+      <animate attributeName="opacity" values="0;0.9;0.9;0" dur="12s" repeatCount="indefinite" begin="-8.5s"/>
+    </circle>
+  </g>
 
-  <!-- Rotating orbital ring around shield -->
+  <!-- Animated Shield Emblem -->
   <g transform="translate(125, 110)">
-    <circle r="68" fill="none" stroke="#1E3A5F" stroke-width="1.5" stroke-dasharray="8 6">
+    <!-- Pulsing glow behind shield -->
+    <circle r="64" fill="url(#shieldGlow)">
+      <animate attributeName="opacity" values="0.35;0.95;0.35" dur="3.2s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="56;70;56" dur="3.2s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Rotating dashed rings -->
+    <circle r="70" fill="none" stroke="#1E3A5F" stroke-width="1.5" stroke-dasharray="10 6">
       <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="18s" repeatCount="indefinite"/>
     </circle>
-    <circle r="56" fill="none" stroke="#00F5D4" stroke-width="1" stroke-dasharray="4 10" opacity="0.7">
+    <circle r="57" fill="none" stroke="#00F5D4" stroke-width="1.2" stroke-dasharray="4 10" opacity="0.8">
       <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="12s" repeatCount="indefinite"/>
     </circle>
 
-    <!-- Pulsing quantum core -->
-    <circle r="44" fill="#00F5D4" opacity="0.08">
-      <animate attributeName="r" values="40;50;40" dur="3s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0.05;0.18;0.05" dur="3s" repeatCount="indefinite"/>
-    </circle>
-
-    <!-- Shield icon -->
+    <!-- Shield outline drawing animation (stroke-dasharray + stroke-dashoffset) -->
     <path d="M0,-42 L34,-26 L34,4 C34,27 17,41 0,48 C-17,41 -34,27 -34,4 L-34,-26 Z"
-          fill="#0B1324" stroke="url(#shieldGrad)" stroke-width="3" filter="url(#glow)"/>
+          fill="#0B1324" stroke="url(#shieldGrad)" stroke-width="3"
+          stroke-dasharray="280" stroke-dashoffset="280" filter="url(#glow)">
+      <animate attributeName="stroke-dashoffset" values="280;0;0;280" keyTimes="0;0.35;0.85;1" dur="5.5s" repeatCount="indefinite"/>
+    </path>
+
     <!-- Lattice diamond inside shield -->
     <polygon points="0,-20 18,0 0,20 -18,0" fill="none" stroke="#00F5D4" stroke-width="2">
-      <animate attributeName="opacity" values="0.6;1;0.6" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.5;1;0.5" dur="2.2s" repeatCount="indefinite"/>
     </polygon>
     <circle cx="0" cy="0" r="4.5" fill="#00F5D4">
       <animate attributeName="r" values="3.5;5.5;3.5" dur="2.2s" repeatCount="indefinite"/>
     </circle>
   </g>
 
-  <!-- Title & Subtitle -->
-  <text x="230" y="88" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="38" font-weight="800" fill="#F8FAFC" letter-spacing="0.5">
-    QuantumShield Core
+  <!-- Title with shifting gradient & Subtitle -->
+  <text x="230" y="88" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="38" font-weight="800" fill="url(#titleGrad)" letter-spacing="0.4">
+    QuantumShield-Core
   </text>
   <text x="232" y="118" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="16" fill="#94A3B8">
-    Post-Quantum Cryptography Engine · Written in VSS &amp; ISO C99
+    Post-Quantum Cryptography Engine · ISO C99 &amp; VSS · ACVP 300/300 Verified
   </text>
 
-  <!-- Animated badges -->
+  <!-- Standard pill badges -->
   <g transform="translate(232, 140)">
-    <rect width="132" height="28" rx="6" fill="#0F2942" stroke="#00F5D4" stroke-width="1"/>
-    <text x="66" y="19" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#00F5D4">FIPS 203 ML-KEM</text>
+    <rect width="128" height="28" rx="6" fill="#0F2942" stroke="#00F5D4" stroke-width="1"/>
+    <text x="64" y="19" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#00F5D4">FIPS 203 ML-KEM</text>
 
-    <rect x="144" width="128" height="28" rx="6" fill="#0F2942" stroke="#3B82F6" stroke-width="1"/>
-    <text x="208" y="19" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#60A5FA">FIPS 202 SHA3</text>
+    <rect x="140" width="128" height="28" rx="6" fill="#0F2942" stroke="#3B82F6" stroke-width="1"/>
+    <text x="204" y="19" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#60A5FA">FIPS 204 ML-DSA</text>
 
-    <rect x="284" width="122" height="28" rx="6" fill="#0F2942" stroke="#A855F7" stroke-width="1"/>
-    <text x="345" y="19" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#C084FC">PQ-SIG &amp; AEAD</text>
+    <rect x="280" width="132" height="28" rx="6" fill="#0F2942" stroke="#A855F7" stroke-width="1"/>
+    <text x="346" y="19" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#C084FC">FIPS 205 SLH-DSA</text>
 
-    <rect x="418" width="122" height="28" rx="6" fill="#0F2942" stroke="#10B981" stroke-width="1"/>
-    <text x="479" y="19" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#34D399">ZERO RSA / ECC</text>
+    <rect x="424" width="132" height="28" rx="6" fill="#0F2942" stroke="#10B981" stroke-width="1"/>
+    <text x="490" y="19" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#34D399">QSHD v1 + ARGON2</text>
   </g>
 </svg>

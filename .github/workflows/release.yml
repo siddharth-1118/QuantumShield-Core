@@ -24,6 +24,7 @@ jobs:
         with:
           name: linux-x64
           path: dist/*
+          if-no-files-found: error
 
   build-windows:
     runs-on: windows-latest
@@ -33,15 +34,18 @@ jobs:
         working-directory: c_core
         shell: cmd
         run: |
-          build.bat
+          call build.bat
+          if errorlevel 1 exit /b 1
           if not exist ..\dist mkdir ..\dist
-          copy vss_pqc.dll ..\dist\
-          copy c_pqc_tests.exe ..\dist\
+          copy /Y vss_pqc.dll ..\dist\
+          copy /Y c_pqc_tests.exe ..\dist\
+          dir ..\dist
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
           name: windows-x64
           path: dist/*
+          if-no-files-found: error
 
   publish:
     needs: [ build-linux, build-windows ]
